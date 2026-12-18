@@ -1,4 +1,4 @@
-package multidigest
+package hashr
 
 import "base:intrinsics"
 import x "core:simd/x86"

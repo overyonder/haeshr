@@ -1,4 +1,4 @@
-package multidigest
+package hashr
 
 import "core:crypto/legacy/md5"
 import "core:crypto/legacy/sha1"

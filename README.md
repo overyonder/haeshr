@@ -1,24 +1,24 @@
-# [![multidigest · File hashing for Odin, built for Archivist](.github/multidigest.svg)](https://archivist.over-yonder.tech/?utm_source=github&utm_medium=organic-social&utm_campaign=odin-multidigest&utm_content=readme-banner)
+# [![Hashr](.github/hashr.svg)](https://archivist.over-yonder.tech/?utm_source=github&utm_medium=organic-social&utm_campaign=hashr&utm_content=readme-banner)
 
-We wrote **multidigest** for [**Archivist**](https://archivist.over-yonder.tech/?utm_source=github&utm_medium=organic-social&utm_campaign=odin-multidigest&utm_content=readme-archivist), our game launcher. A disc image might be catalogued by MD5 in one place and SHA-1 in another. With multidigest we can check both as we unpack it.
+We wrote **Hashr** for [**Archivist**](https://archivist.over-yonder.tech/?utm_source=github&utm_medium=organic-social&utm_campaign=hashr&utm_content=readme-archivist), our game launcher. A disc image might be catalogued by MD5 in one place and SHA-1 in another. With Hashr we can check both as we unpack it.
 
 We've extracted the library from Archivist so you can use it in your own Odin projects. It computes any combination of CRC32, MD5, SHA-1 and SHA-256 in one pass.
 
 ## Quick start
 
-In an empty directory, run `git clone https://github.com/overyonder/odin-multidigest.git`.
+In an empty directory, run `git clone https://github.com/overyonder/hashr.git`.
 
-Save this example as `main.odin` next to the `odin-multidigest` folder and run `odin run .` in the same directory.
+Save this example as `main.odin` next to the `hashr` folder and run `odin run .` in the same directory.
 
 ```odin
 package main
 
 import "core:fmt"
-import multi "odin-multidigest"
+import "hashr"
 
 main :: proc() {
     data := []u8{'a', 'b', 'c'}
-    sums := multi.sum(data)
+    sums := hashr.sum(data)
 
     show(sums.crc32[:])
     show(sums.md5[:])
@@ -34,9 +34,9 @@ show :: proc(bytes: []u8) {
 }
 ```
 
-The pattern in the banner represents the four checksums of `abc`. Each column is a byte with the most significant bit at the top. Orange squares are ones.
+The symbol next to Hashr is ᚼ, the letter H in the Younger Futhark. The pattern in the banner represents the four checksums of `abc`. Each column is a byte with the most significant bit at the top. Orange squares are ones.
 
-You can also tell `sum` which checksums you need. For the two catalogues above, we'd use `multi.sum(data, {.MD5, .SHA1})`.
+You can also tell `sum` which checksums you need. For the two catalogues above, we'd use `hashr.sum(data, {.MD5, .SHA1})`.
 
 The `size` field counts the bytes and `known` tells you which fields the result contains. CRC32 is returned in big-endian order.
 
@@ -47,13 +47,13 @@ Use MD5 and SHA-1 to match existing catalogues. They're unsuitable for detecting
 Call `feed` whenever you have more bytes. You can split the input anywhere, even in the middle of a block. Try this inside `main` after the call to `sum`.
 
 ```odin
-stream: multi.Digest
-multi.begin(&stream, multi.ALL)
-multi.feed(&stream, data[:1])
-multi.feed(&stream, data[1:])
+stream: hashr.Digest
+hashr.begin(&stream, hashr.ALL)
+hashr.feed(&stream, data[:1])
+hashr.feed(&stream, data[1:])
 
-result: multi.Result
-multi.finish(&stream, &result)
+result: hashr.Result
+hashr.finish(&stream, &result)
 assert(result == sums)
 ```
 
@@ -72,7 +72,7 @@ We timed Archivist calculating all four checksums for a 64 MiB buffer already in
 | RustCrypto + `md5-asm` | 168.1 | 211.6 |
 | RustCrypto | 172.8 | 226.3 |
 
-[**Faster ROM Hashing**](https://archivist.over-yonder.tech/hashing?utm_source=github&utm_medium=organic-social&utm_campaign=odin-multidigest&utm_content=readme-benchmarks) describes the implementation and includes timings for other combinations of hashes, smaller inputs and the RustCrypto libraries.
+[**Faster ROM Hashing**](https://archivist.over-yonder.tech/hashing?utm_source=github&utm_medium=organic-social&utm_campaign=hashr&utm_content=readme-benchmarks) describes the implementation and includes timings for other combinations of hashes, smaller inputs and the RustCrypto libraries.
 
 ## Testing
 
