@@ -1,4 +1,4 @@
-# multidigest
+# [![multidigest, a six-spoke rune and a longship by moonlight](.github/multidigest.svg)](https://archivist.over-yonder.tech/tools?utm_source=github&utm_medium=organic-social&utm_campaign=archivist-tools&utm_content=multidigest-banner#multidigest)
 
 **multidigest** works out the CRC-32 (IEEE), MD5, SHA-1 and SHA-256 of a buffer or a stream in one pass. You can have any of them or all four, and on x86-64 processors with SHA instructions one thread does them all together. We wrote the [four-checksum loop](https://github.com/overyonder/kambr/blob/main/demo/multidigest/multidigest.kambr) in [Kambr](https://kambr-lang.org/), and the compiled instructions are included, so all you need is Odin.
 
