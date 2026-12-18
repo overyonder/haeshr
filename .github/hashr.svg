@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 304" width="1000" height="304" role="img" aria-labelledby="title desc">
-  <title id="title">Hashr</title>
+  <title id="title">Hashr logo next to the CRC32, MD5, SHA-1 and SHA-256 bit patterns for abc</title>
   <desc id="desc">The Younger Futhark rune for H, the name Hashr and four checksums of the three bytes abc. Each column is a byte, high bit first. Orange is one and dark brown is zero.</desc>
   <defs>
     <pattern id="grid" width="100" height="76" patternUnits="userSpaceOnUse">

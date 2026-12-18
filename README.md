@@ -1,4 +1,4 @@
-# [![Hashr](.github/hashr.svg)](https://archivist.over-yonder.tech/?utm_source=github&utm_medium=organic-social&utm_campaign=hashr&utm_content=readme-banner)
+# [![Hashr logo next to the CRC32, MD5, SHA-1 and SHA-256 bit patterns for abc](.github/hashr.svg)](https://archivist.over-yonder.tech/?utm_source=github&utm_medium=organic-social&utm_campaign=hashr&utm_content=readme-banner)
 
 | CPU time (ms) ↓ | Ryzen 7 5800X3D | Intel N100 (VM) |
 | --- | ---: | ---: |
@@ -9,11 +9,11 @@
 
 Hashr used **36% less CPU time on the Ryzen** and **39% less on the N100** than RustCrypto with its x86-64 MD5 assembly implementation. We computed CRC32, MD5, SHA-1 and SHA-256 over the same 64 MiB in memory on one thread. The table shows the median of seven runs.
 
-We wrote **Hashr** for [**Archivist**](https://archivist.over-yonder.tech/?utm_source=github&utm_medium=organic-social&utm_campaign=hashr&utm_content=readme-archivist), our game launcher. A disc image might be catalogued by MD5 in one place and SHA-1 in another. With Hashr we can check both as we unpack it.
+This project was built for our game launcher [**Archivist**](https://archivist.over-yonder.tech/?utm_source=github&utm_medium=organic-social&utm_campaign=hashr&utm_content=readme-archivist). Some catalogues may use the MD5 of the disc image and others the SHA-1, but with this Odin library we can compute both as we unpack the file.
 
 We've extracted the library from Archivist so you can use it in your own Odin projects. It computes any combination of CRC32, MD5, SHA-1 and SHA-256 in one pass.
 
-## Quick start
+## Minimal example
 
 In an empty directory, run `git clone https://github.com/overyonder/hashr.git`.
 
@@ -49,9 +49,9 @@ You can also tell `sum` which checksums you need. For the two catalogues above, 
 
 The `size` field counts the bytes and `known` tells you which fields the result contains. CRC32 is returned in big-endian order.
 
-Use MD5 and SHA-1 to match existing catalogues. They're unsuitable for detecting deliberate tampering.
+We include MD5 and SHA-1 for backwards compatibility with older preservation catalogues that still index them. They're not safe against deliberate tampering because it is possible to create two different files that have the same MD5 or SHA-1.
 
-## Streaming
+## Hashing in chunks
 
 Call `feed` whenever you have more bytes. You can split the input anywhere, even in the middle of a block. Try this inside `main` after the call to `sum`.
 
@@ -68,14 +68,14 @@ assert(result == sums)
 
 Call `finish` once per stream. To use the same `Digest` again on another file, call `begin` and then pass a fresh `Result` to `finish`.
 
-## How the comparison works
+## Benchmark method
 
 On x86-64 processors with SHA extensions we can interleave MD5's integer arithmetic with the instructions for SHA-1. SHA-256 can join them on the same thread. We compute CRC32 separately for each chunk. On other architectures we use Odin's standard library.
 
 We measured the routines in Archivist before extracting them into Hashr. For the sequential row, we ran each routine by itself. The assembly comparison uses RustCrypto's `md-5 0.10.6` with `md5-asm 0.5.2`. The other RustCrypto row uses `md-5 0.11.0`.
 
-[**Faster ROM Hashing**](https://archivist.over-yonder.tech/hashing?utm_source=github&utm_medium=organic-social&utm_campaign=hashr&utm_content=readme-benchmarks) describes the implementation and includes timings for other combinations of hashes, smaller inputs and the RustCrypto libraries.
+See our [full hashing benchmark write-up](https://archivist.over-yonder.tech/hashing?utm_source=github&utm_medium=organic-social&utm_campaign=hashr&utm_content=readme-benchmarks) for the implementation details, smaller input sizes, other checksum combinations and the RustCrypto comparisons.
 
-## Testing
+## Run the tests
 
 We used Odin `dev-2026-12`. Run `odin test . -o:speed` from the package directory to compare every combination of checksums with Odin's standard library, both on whole buffers and on streams split into uneven chunks.
