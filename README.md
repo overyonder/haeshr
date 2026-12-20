@@ -1,4 +1,4 @@
-# [![Hashr logo next to the CRC32, MD5, SHA-1 and SHA-256 bit patterns for abc](.github/hashr.svg)](https://archivist.over-yonder.tech/tools?utm_source=github&utm_medium=organic-social&utm_campaign=archivist-tools&utm_content=hashr-banner#hashr)
+# [![Hashr, a six-spoke rune and a longship by moonlight](.github/hashr.svg)](https://archivist.over-yonder.tech/tools?utm_source=github&utm_medium=organic-social&utm_campaign=archivist-tools&utm_content=hashr-banner#hashr)
 
 | CPU time (ms) ↓ | Ryzen 7 5800X3D | Intel N100 (VM) |
 | --- | ---: | ---: |
