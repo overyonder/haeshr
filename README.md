@@ -15,7 +15,7 @@ We've extracted the library from Archivist so you can use it in your own Odin pr
 
 ## Minimal example
 
-In an empty directory, run `git clone https://github.com/rakelang/hashr.git`.
+In an empty directory, run `git clone https://github.com/overyonder/hashr.git`.
 
 Save this example as `main.odin` next to the `hashr` folder and run `odin run .` in the same directory.
 
