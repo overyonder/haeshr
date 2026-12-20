@@ -1,6 +1,6 @@
 # [![Hashr, a six-spoke rune and a longship by moonlight](.github/hashr.svg)](https://archivist.over-yonder.tech/tools?utm_source=github&utm_medium=organic-social&utm_campaign=archivist-tools&utm_content=hashr-banner#hashr)
 
-**Hashr** is an Odin library that computes any combination of CRC-32 (IEEE), MD5, SHA-1 and SHA-256 over a buffer or stream in one pass.
+**Hashr** computes any combination of CRC-32 (IEEE), MD5, SHA-1 and SHA-256 over a buffer or stream in a single pass. We wrote the [four-checksum loop](https://github.com/overyonder/kambr/blob/11879285c6d2b452907365f9df1d66a430d54254/demo/hashr/hashr.kambr) in [Kambr](https://kambr.over-yonder.tech/). On supported x86-64 CPUs, one thread runs all four calculations together. Hashr ships the compiled instructions, so you only need Odin to use it.
 
 [**Archivist**](https://archivist.over-yonder.tech/?utm_source=github&utm_medium=organic-social&utm_campaign=archivist-tools&utm_content=hashr-product) checks game files against catalogues that use different checksums for the same disc image. With Hashr, Archivist can calculate all four checksums as it unpacks the file.
 
@@ -70,11 +70,20 @@ Call `finish` only once per stream. To use the same `Digest` again on another fi
 
 Hashr uses [Kambr's four-checksum loop](https://github.com/overyonder/kambr/blob/11879285c6d2b452907365f9df1d66a430d54254/demo/hashr/hashr.kambr) when you request MD5, SHA-1 and SHA-256 together on x86-64 with SHA, SSSE3, PCLMULQDQ and BMI1. The same loop computes CRC32 while those instructions run. Odin handles partial blocks, padding and streaming, and selects the other implementations for smaller sets of checksums and other CPUs.
 
-Hashr ships the scheduled instructions in `kambr_amd64.odin`, so you only need Odin to build it. To regenerate the instructions on Linux, build the linked Kambr revision and run `./generate.sh /path/to/kambr` with GCC and GNU awk installed.
+To regenerate `kambr_amd64.odin` on Linux, build the linked Kambr revision and run `./generate.sh /path/to/kambr` with GCC and GNU awk installed.
 
 [Kambr’s x86 scheduler](https://kambr.over-yonder.tech/docs/comparisons/#four-checksums-in-one-pass) cut CPU time from 97.1 ms in source order to 76.0 ms with interleaving. Hashr now uses that schedule. We measured the median of 21 runs on a single Ryzen 7 5800X3D thread over 64 MiB. [Compare the schedules](https://kambr.over-yonder.tech/docs/playground/#lesson-13).
 
-## Benchmark method
+The interleaved Kambr loop used **16% less CPU time** than Hashr’s earlier Odin implementation in that test.
+
+| CPU time for 64 MiB | Ryzen 7 5800X3D |
+| --- | ---: |
+| **Hashr (Kambr, interleaved)** | **76.0 ms** |
+| Hand-scheduled assembly | 78.9 ms |
+| Hashr (earlier Odin build) | 90.5 ms |
+| Kambr, source order | 97.1 ms |
+
+## Earlier Odin benchmarks
 
 Before integrating Kambr, Hashr’s Odin implementation used **36% less CPU time on the Ryzen** and **39% less on the N100** than RustCrypto with assembly MD5. We measured all four checksums over 64 MiB in memory on one thread and took the median of seven runs.
 
