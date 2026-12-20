@@ -4,6 +4,8 @@
 
 We built Hashr for [**Archivist**](https://archivist.over-yonder.tech/?utm_source=github&utm_medium=organic-social&utm_campaign=archivist-tools&utm_content=hashr-product), our game launcher. One catalogue might identify a disc image by its MD5 and another by its SHA-1. Hashr lets us compute both as we unpack the image.
 
+We measured the original Odin implementation before [integrating Kambr](#how-hashr-uses-kambr). These figures describe that earlier version.
+
 | CPU time (ms) ↓ | Ryzen 7 5800X3D | Intel N100 (VM) |
 | --- | ---: | ---: |
 | **Hashr (Odin)** | **107.7** | **128.1** |
@@ -73,7 +75,7 @@ hashr.finish(&stream, &result)
 assert(result == sums)
 ```
 
-Call `finish` once per stream. To use the same `Digest` again on another file, call `begin` and then pass a fresh `Result` to `finish`.
+Call `finish` only once per stream. To use the same `Digest` again on another file, call `begin` and then pass a fresh `Result` to `finish`.
 
 ## How Hashr uses Kambr
 
@@ -83,7 +85,7 @@ The scheduled instructions are included in `kambr_amd64.odin`. Building Hashr on
 
 ## Benchmark method
 
-The table above measures the earlier Odin implementation. On x86-64 processors with SHA extensions it interleaves MD5's integer arithmetic with the instructions for SHA-1 and SHA-256. It computes CRC32 separately for each chunk.
+On x86-64 processors with SHA extensions the original Odin implementation interleaves MD5's integer arithmetic with the instructions for SHA-1 and SHA-256. It computes CRC32 separately for each chunk.
 
 We measured the routines in Archivist before extracting them into Hashr. For the sequential row, we ran each routine by itself. The assembly comparison uses RustCrypto's `md-5 0.10.6` with `md5-asm 0.5.2`. The other RustCrypto row uses `md-5 0.11.0`.
 
