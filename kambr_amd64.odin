@@ -1,5 +1,5 @@
-// Generated from Kambr demo/hashr/hashr.kambr by generate.sh.
-package hashr
+// Generated from Kambr demo/haeshr/haeshr.kambr by generate.sh.
+package haeshr
 
 @(private, rodata)
 KAMBR_ROUNDS := [68]u32{

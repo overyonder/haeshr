@@ -1,4 +1,4 @@
-package hashr
+package haeshr
 
 import "core:crypto/legacy/md5"
 import "core:crypto/legacy/sha1"
