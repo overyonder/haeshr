@@ -9,7 +9,7 @@
 
 Hashr used **36% less CPU time on the Ryzen** and **39% less on the N100** than RustCrypto with its x86-64 MD5 assembly implementation. We computed CRC32, MD5, SHA-1 and SHA-256 over the same 64 MiB in memory on one thread. The table shows the median of seven runs.
 
-This project was built for our game launcher [**Archivist**](https://archivist.over-yonder.tech/?utm_source=github&utm_medium=organic-social&utm_campaign=hashr&utm_content=readme-archivist). Some catalogues may use the MD5 of the disc image and others the SHA-1, but with this Odin library we can compute both as we unpack the file.
+This project was built for our game launcher [**Archivist**](https://archivist.over-yonder.tech/?utm_source=github&utm_medium=organic-social&utm_campaign=archivist-tools&utm_content=hashr-product). Some catalogues may use the MD5 of the disc image and others the SHA-1, but with this Odin library we can compute both as we unpack the file.
 
 We've extracted the library from Archivist so you can use it in your own Odin projects. It computes any combination of CRC32, MD5, SHA-1 and SHA-256 in one pass.
 
@@ -74,7 +74,7 @@ On x86-64 processors with SHA extensions we can interleave MD5's integer arithme
 
 We measured the routines in Archivist before extracting them into Hashr. For the sequential row, we ran each routine by itself. The assembly comparison uses RustCrypto's `md-5 0.10.6` with `md5-asm 0.5.2`. The other RustCrypto row uses `md-5 0.11.0`.
 
-See our [full hashing benchmark write-up](https://archivist.over-yonder.tech/hashing?utm_source=github&utm_medium=organic-social&utm_campaign=hashr&utm_content=readme-benchmarks) for the implementation details, smaller input sizes, other checksum combinations and the RustCrypto comparisons.
+See our [full hashing benchmark write-up](https://archivist.over-yonder.tech/hashing?utm_source=github&utm_medium=organic-social&utm_campaign=archivist-tools&utm_content=hashr-benchmarks) for the implementation details, smaller input sizes, other checksum combinations and the RustCrypto comparisons.
 
 ## How does order affect CPU time?
 
