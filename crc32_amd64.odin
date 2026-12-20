@@ -1,4 +1,4 @@
-package hashr
+package haeshr
 
 import "base:intrinsics"
 import "core:hash"

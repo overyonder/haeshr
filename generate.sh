@@ -4,19 +4,19 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 kambr="$(realpath "${1:-../kambr}")"
-source_file="$kambr/demo/hashr/hashr.kambr"
+source_file="$kambr/demo/haeshr/haeshr.kambr"
 tmp="$(mktemp -d)"
 trap 'rm -rf "${tmp:?}"' EXIT
 compiler="${KAMBRC:-$kambr/_build/default/src/bin/main.exe}"
 "$compiler" --target x86-sse2 --x86-features sha,ssse3,pclmul,bmi1 \
-    --schedule balanced --emit-c "$source_file" -o "$tmp/hashr.c"
+    --schedule balanced --emit-c "$source_file" -o "$tmp/haeshr.c"
 # Expand the assembler strings in the native backend's C output.
-gcc -S -std=gnu11 "$tmp/hashr.c" -o "$tmp/hashr.s"
+gcc -S -std=gnu11 "$tmp/haeshr.c" -o "$tmp/haeshr.s"
 
 awk '
 BEGIN {
-    print "// Generated from Kambr demo/hashr/hashr.kambr by generate.sh."
-    print "package hashr"
+    print "// Generated from Kambr demo/haeshr/haeshr.kambr by generate.sh."
+    print "package haeshr"
 }
 FNR == NR {
     if (/^const (rounds|reduction):/) {
@@ -89,5 +89,5 @@ $1 == "cmp" && $2 != "r10d," {
     print
 }
 END { if (done != 2 || swap != 1) exit 1 }
-' "$source_file" "$tmp/hashr.s" > "$tmp/kambr.odin"
+' "$source_file" "$tmp/haeshr.s" > "$tmp/kambr.odin"
 mv "$tmp/kambr.odin" kambr_amd64.odin

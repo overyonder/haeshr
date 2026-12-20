@@ -1,4 +1,4 @@
-package hashr
+package haeshr
 
 import "core:sys/info"
 

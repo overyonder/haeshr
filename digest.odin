@@ -1,4 +1,4 @@
-package hashr
+package haeshr
 
 import "base:runtime"
 import "core:crypto/legacy/md5"
