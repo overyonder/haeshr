@@ -1,6 +1,6 @@
 # [![Hashr, a six-spoke rune and a longship by moonlight](.github/hashr.svg)](https://archivist.over-yonder.tech/tools?utm_source=github&utm_medium=organic-social&utm_campaign=archivist-tools&utm_content=hashr-banner#hashr)
 
-**Hashr** computes any combination of CRC-32 (IEEE), MD5, SHA-1 and SHA-256 over a buffer or stream in a single pass. We wrote the [four-checksum loop](https://github.com/overyonder/kambr/blob/11879285c6d2b452907365f9df1d66a430d54254/demo/hashr/hashr.kambr) in [Kambr](https://kambr.over-yonder.tech/). On supported x86-64 CPUs, one thread runs all four calculations together. Hashr ships the compiled instructions, so you only need Odin to use it.
+**Hashr** computes any combination of CRC-32 (IEEE), MD5, SHA-1 and SHA-256 over a buffer or stream in a single pass. We wrote the [four-checksum loop](https://github.com/overyonder/kambr/blob/11879285c6d2b452907365f9df1d66a430d54254/demo/hashr/hashr.kambr) in [Kambr](https://kambr-lang.org/). On supported x86-64 CPUs, one thread runs all four calculations together. Hashr ships the compiled instructions, so you only need Odin to use it.
 
 [**Archivist**](https://archivist.over-yonder.tech/?utm_source=github&utm_medium=organic-social&utm_campaign=archivist-tools&utm_content=hashr-product) checks game files against catalogues that use different checksums for the same disc image. With Hashr, Archivist can calculate all four checksums as it unpacks the file.
 
@@ -72,7 +72,7 @@ Hashr uses [Kambr's four-checksum loop](https://github.com/overyonder/kambr/blob
 
 To regenerate `kambr_amd64.odin` on Linux, build the linked Kambr revision and run `./generate.sh /path/to/kambr` with GCC and GNU awk installed.
 
-[Kambr’s x86 scheduler](https://kambr.over-yonder.tech/docs/comparisons/#four-checksums-in-one-pass) cut CPU time from 97.1 ms in source order to 76.0 ms with interleaving. Hashr now uses that schedule. We measured the median of 21 runs on a single Ryzen 7 5800X3D thread over 64 MiB. [Compare the schedules](https://kambr.over-yonder.tech/docs/playground/#lesson-13).
+[Kambr’s x86 scheduler](https://kambr-lang.org/docs/comparisons/#four-checksums-in-one-pass) cut CPU time from 97.1 ms in source order to 76.0 ms with interleaving. Hashr now uses that schedule. We measured the median of 21 runs on a single Ryzen 7 5800X3D thread over 64 MiB. [Compare the schedules](https://kambr-lang.org/docs/playground/#lesson-13).
 
 The interleaved Kambr loop used **16% less CPU time** than Hashr’s earlier Odin implementation in that test.
 
