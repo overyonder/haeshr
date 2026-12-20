@@ -147,6 +147,18 @@ finish :: proc(d: ^Digest, out: ^Result) {
 }
 
 feed :: proc(d: ^Digest, bytes: []u8) {
+	when ODIN_ARCH == .amd64 {
+		if use_kambr && len(bytes) >= 64 && d.active >= {.SHA1, .MD5, .SHA256} {
+			// Complete an earlier fragment before entering the
+			// whole-block loop. Archive reads can split anywhere.
+			first := (-int(d.md5.datalen)) & 63
+			if first != 0 do feed_chunk(d, bytes[:first])
+			end := first + ((len(bytes) - first) &~ 63)
+			if first < end do kambr_blocks(d, bytes[first:end])
+			if end < len(bytes) do feed_chunk(d, bytes[end:])
+			return
+		}
+	}
 	if len(bytes) <= BLOCK_BYTES || d.active == {.CRC32} || d.active == {.SHA1} ||
 	   d.active == {.MD5} || d.active == {.SHA256} {
 		feed_chunk(d, bytes)
