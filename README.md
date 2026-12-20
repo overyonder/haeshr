@@ -1,4 +1,4 @@
-# [![Hashr logo next to the CRC32, MD5, SHA-1 and SHA-256 bit patterns for abc](.github/hashr.svg)](https://archivist.over-yonder.tech/?utm_source=github&utm_medium=organic-social&utm_campaign=hashr&utm_content=readme-banner)
+# [![Hashr logo next to the CRC32, MD5, SHA-1 and SHA-256 bit patterns for abc](.github/hashr.svg)](https://archivist.over-yonder.tech/tools?utm_source=github&utm_medium=organic-social&utm_campaign=archivist-tools&utm_content=hashr-banner#hashr)
 
 | CPU time (ms) ↓ | Ryzen 7 5800X3D | Intel N100 (VM) |
 | --- | ---: | ---: |
@@ -15,7 +15,7 @@ We've extracted the library from Archivist so you can use it in your own Odin pr
 
 ## Minimal example
 
-In an empty directory, run `git clone https://github.com/overyonder/hashr.git`.
+In an empty directory, run `git clone https://github.com/archivist-tools/hashr.git`.
 
 Save this example as `main.odin` next to the `hashr` folder and run `odin run .` in the same directory.
 
@@ -75,6 +75,12 @@ On x86-64 processors with SHA extensions we can interleave MD5's integer arithme
 We measured the routines in Archivist before extracting them into Hashr. For the sequential row, we ran each routine by itself. The assembly comparison uses RustCrypto's `md-5 0.10.6` with `md5-asm 0.5.2`. The other RustCrypto row uses `md-5 0.11.0`.
 
 See our [full hashing benchmark write-up](https://archivist.over-yonder.tech/hashing?utm_source=github&utm_medium=organic-social&utm_campaign=hashr&utm_content=readme-benchmarks) for the implementation details, smaller input sizes, other checksum combinations and the RustCrypto comparisons.
+
+## How does order affect CPU time?
+
+We used these four checksums to test the x86 scheduler in [Kambr](https://kambr.over-yonder.tech/docs/comparisons/#four-checksums-in-one-pass), our language for SIMD kernels. In that separate experiment the Kambr implementation took 97.1 ms in source order and 76.0 ms with the same instructions interleaved. [Compare the schedules](https://kambr.over-yonder.tech/docs/playground/#lesson-13) in the browser.
+
+Hashr, Kambr and [Skjár](https://skjar.dev/) are [the open-source tools we built for Archivist](https://archivist.over-yonder.tech/tools?utm_source=github&utm_medium=organic-social&utm_campaign=archivist-tools&utm_content=hashr-readme).
 
 ## Run the tests
 
