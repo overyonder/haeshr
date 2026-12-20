@@ -43,7 +43,14 @@ show :: proc(bytes: []u8) {
 }
 ```
 
-The symbol next to Hashr is ᚼ, the letter H in the Younger Futhark. The pattern in the banner represents the four checksums of `abc`. Each column is a byte with the most significant bit at the top. Orange squares are ones.
+For `abc`, the four lines are CRC32, MD5, SHA-1 and SHA-256 in that order.
+
+```text
+352441c2
+900150983cd24fb0d6963f7d28e17f72
+a9993e364706816aba3e25717850c26c9cd0d89d
+ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+```
 
 You can also tell `sum` which checksums you need. For the two catalogues above, we'd use `hashr.sum(data, {.MD5, .SHA1})`.
 
@@ -81,6 +88,8 @@ See our [full hashing benchmark write-up](https://archivist.over-yonder.tech/has
 We used these four checksums to test the x86 scheduler in [Kambr](https://kambr.over-yonder.tech/docs/comparisons/#four-checksums-in-one-pass), our language for SIMD kernels. In that separate experiment the Kambr implementation took 97.1 ms in source order and 76.0 ms with the same instructions interleaved. [Compare the schedules](https://kambr.over-yonder.tech/docs/playground/#lesson-13) in the browser.
 
 Hashr, Kambr and [Skjár](https://skjar.dev/) are [the open-source tools we built for Archivist](https://archivist.over-yonder.tech/tools?utm_source=github&utm_medium=organic-social&utm_campaign=archivist-tools&utm_content=hashr-readme).
+
+The sail on Hashr’s longship carries ᚼ, the letter H in the Younger Futhark.
 
 ## Run the tests
 
