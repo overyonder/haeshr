@@ -4,7 +4,10 @@ import "core:crypto/legacy/md5"
 import "core:crypto/legacy/sha1"
 import "core:crypto/sha2"
 import "core:hash"
+import "core:sys/info"
 import "core:testing"
+
+_ :: info // Only x86-64 asks what the processor has.
 
 reference_digest :: proc(data: []u8) -> (v: Result) {
 	v.size, v.known = u64(len(data)), ALL + {.Size}
@@ -28,6 +31,19 @@ reference_digest :: proc(data: []u8) -> (v: Result) {
 // unaligned input and fragments that straddle padding boundaries.
 @(test)
 digest_agreement :: proc(t: ^testing.T) {
+	compare_digests(t)
+	when ODIN_ARCH == .amd64 {
+		// Once more the way an older processor takes
+		if (info.cpu_features() >= info.CPU_Features{.avx2, .bmi1, .bmi2}) {
+			wide, kambr := sha_wide, use_kambr
+			sha_wide, use_kambr = true, false
+			compare_digests(t)
+			sha_wide, use_kambr = wide, kambr
+		}
+	}
+}
+
+compare_digests :: proc(t: ^testing.T) {
 	data := make([]u8, 2*BLOCK_BYTES + 128)
 	defer delete(data)
 	for &b, i in data do b = u8((i*157 + i/83) ~ (i>>9))

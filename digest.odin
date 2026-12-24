@@ -65,7 +65,7 @@ sha1_end :: #force_inline proc(ctx: ^sha1.Context, rest: []u8) -> (hash: [sha1.D
 	tail: [128]u8
 	size := pad_blocks(&tail, rest, ctx.bitlen, false)
 	ctx.datalen = 0
-	sha1.update(ctx, tail[:size])
+	sha1_bytes(ctx, tail[:size])
 	#unroll for word, i in ctx.state do endian.unchecked_put_u32be(hash[i*4:], word)
 	return
 }
@@ -76,7 +76,7 @@ sha256_end :: #force_inline proc(ctx: ^sha2.Context_256) -> (hash: [sha2.DIGEST_
 	rest := ctx.block[:ctx.bitlength] // Counts bytes, despite its name
 	size := pad_blocks(&tail, rest, (ctx.length-ctx.bitlength)*8, false)
 	ctx.bitlength = 0
-	sha2.update(ctx, tail[:size])
+	sha256_bytes(ctx, tail[:size])
 	#unroll for word, i in ctx.h do endian.unchecked_put_u32be(hash[i*4:], word)
 	return
 }
@@ -107,7 +107,7 @@ feed_chunk :: proc(d: ^Digest, input: []u8) {
 	when ODIN_ARCH == .amd64 {
 		// A fragmented archive stream may still have a partial block.
 		// Only join chains whose next block starts at this byte.
-		if len(data) >= 64 && d.active >= {.SHA1, .MD5} && d.sha.is_hw_accelerated &&
+		if len(data) >= 64 && d.active >= {.SHA1, .MD5} && d.sha.is_hw_accelerated && !sha_wide &&
 		   d.sha.datalen == 0 && d.md5.datalen == 0 && (.SHA256 not_in d.active || d.sha256.bitlength == 0) {
 			n := len(data) / 64
 			if .SHA256 in d.active {
@@ -122,8 +122,8 @@ feed_chunk :: proc(d: ^Digest, input: []u8) {
 			if len(data) == 0 do return
 		}
 	}
-	if .SHA1 in d.active do sha1.update(&d.sha, data)
-	if .SHA256 in d.active do sha2.update(&d.sha256, data)
+	if .SHA1 in d.active do sha1_bytes(&d.sha, data)
+	if .SHA256 in d.active do sha256_bytes(&d.sha256, data)
 	if .MD5 in d.active {
 		when ODIN_ARCH == .amd64 {
 			md5_bytes(&d.md5, data)
@@ -183,6 +183,6 @@ sum :: proc(data: []u8, wanted: Fields = ALL) -> (result: Result) {
 sha1_sum :: proc(data: []u8) -> [sha1.DIGEST_SIZE]u8 {
 	ctx := initial_sha
 	full := len(data) &~ (sha1.BLOCK_SIZE - 1)
-	if full > 0 do sha1.update(&ctx, data[:full])
+	if full > 0 do sha1_bytes(&ctx, data[:full])
 	return sha1_end(&ctx, data[full:])
 }
