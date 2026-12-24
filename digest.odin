@@ -5,7 +5,6 @@ import "core:crypto/legacy/md5"
 import "core:crypto/legacy/sha1"
 import "core:crypto/sha2"
 import "core:encoding/endian"
-import "core:hash"
 
 Hashset :: struct {
 	crc32:  [4]u8,  // CRC-32 checksum
@@ -35,20 +34,12 @@ Result :: struct {
 BLOCK_BYTES :: 32 * 1024
 
 checksum :: #force_inline proc "contextless" (data: []u8, seed: u32 = 0) -> u32 {
-	when ODIN_ARCH == .amd64 {
-		if len(data) <= 4 {
-			state := ~seed
-			for b in data do state = byte_crc[u8(state) ~ b] ~ (state >> 8)
-			return ~state
-		}
-		if wide_crc do return crc_blocks(raw_data(data), len(data), seed)
-	}
-	return hash.crc32(data, seed)
+	return crc(data, seed)
 }
 
-// SHA-1 and MD5 both append a set bit, zeroes and the original bit
+// All three digests append a set bit, zeroes and the original bit
 // count. Only the byte order of the count differs.
-#assert(sha1.BLOCK_SIZE == 64 && md5.BLOCK_SIZE == 64)
+#assert(sha1.BLOCK_SIZE == 64 && md5.BLOCK_SIZE == 64 && sha2.BLOCK_SIZE_256 == 64)
 @(private)
 pad_blocks :: #force_inline proc(tail: ^[128]u8, rest: []u8, bits: u64, $little: bool) -> int {
 	n := copy(tail[:], rest)
@@ -76,6 +67,17 @@ sha1_end :: #force_inline proc(ctx: ^sha1.Context, rest: []u8) -> (hash: [sha1.D
 	ctx.datalen = 0
 	sha1.update(ctx, tail[:size])
 	#unroll for word, i in ctx.state do endian.unchecked_put_u32be(hash[i*4:], word)
+	return
+}
+
+@(private)
+sha256_end :: #force_inline proc(ctx: ^sha2.Context_256) -> (hash: [sha2.DIGEST_SIZE_256]u8) {
+	tail: [128]u8
+	rest := ctx.block[:ctx.bitlength] // Counts bytes, despite its name
+	size := pad_blocks(&tail, rest, (ctx.length-ctx.bitlength)*8, false)
+	ctx.bitlength = 0
+	sha2.update(ctx, tail[:size])
+	#unroll for word, i in ctx.h do endian.unchecked_put_u32be(hash[i*4:], word)
 	return
 }
 
@@ -136,7 +138,7 @@ finish :: proc(d: ^Digest, out: ^Result) {
 	out.known += d.active + {.Size}
 	if .CRC32 in d.active do out.crc32 = transmute([4]u8)u32be(d.crc)
 	if .SHA1 in d.active do out.sha1 = sha1_end(&d.sha, d.sha.data[:d.sha.datalen])
-	if .SHA256 in d.active do sha2.final(&d.sha256, out.sha256[:])
+	if .SHA256 in d.active do out.sha256 = sha256_end(&d.sha256)
 	if .MD5 in d.active {
 		when ODIN_ARCH == .amd64 {
 			out.md5 = md5_end(&d.md5)
