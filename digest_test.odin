@@ -57,3 +57,21 @@ digest_agreement :: proc(t: ^testing.T) {
 		}
 	}
 }
+
+// This machine only takes one of the CRC paths by itself.
+when ODIN_ARCH == .amd64 {
+	@(test)
+	crc_paths :: proc(t: ^testing.T) {
+		best := crc_path
+		defer crc_path = best
+		data: [1100]u8
+		for &b, i in data do b = u8((i*157 + i/83) ~ (i>>9))
+		for path in Crc_Path.Table ..= best {
+			crc_path = path
+			for n in 0 ..= 1080 {
+				input := data[n%17:][:n]
+				if !testing.expect(t, checksum(input, u32(n*7919)) == hash.crc32(input, u32(n*7919))) do return
+			}
+		}
+	}
+}
